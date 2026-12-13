@@ -43,6 +43,7 @@ HGhub 客户端下载：<https://github.com/Minireel/HGhub/releases>
 | `lz.source` 量子资源网 | 首页 / 分类 / 搜索 / 详情 / 播放 | 成人内容，「内容范围」选「完整」 |
 | `zy360.source` 360资源站 | 首页 / 分类 / 搜索 / 详情 / 播放 | 成人内容，「内容范围」选「完整」 |
 | `fhapi.source` 番号资源站 | 首页 / 分类 / 搜索 / 详情 / 播放 | 成人内容，「内容范围」选「完整」 |
+| `zuida.source` 最大资源 | 首页 / 分类 / 搜索 / 详情 / 播放 | 成人内容，「内容范围」选「完整」 |
 
 ```
 manifest/manifest.json      插件列表，订阅入口
@@ -77,6 +78,7 @@ plugins/iqiyizy.source.js 单文件插件
 plugins/ikunzy.source.js 单文件插件
 plugins/lz.source.js 单文件插件
 plugins/zy360.source.js 单文件插件
+plugins/zuida.source.js 单文件插件
 ```
 
 ## 订阅
@@ -98,6 +100,6 @@ https://raw.githubusercontent.com/poisonhs/HGhub-Plugin/main/manifest/manifest.j
 ## 说明
 
 - 不需要账号，不读写片库以外的数据，插件只在被调用时运行。
-- `tangxin.vlog`、`av321.source`、`av591.source`、`cg91.source`、`hanime16.source`、`heiliao.source`、`hl365.source`、`lovebox.source`、`hlws.source`、`huangguo.source`、`chengguo.source`、`zy155.source`、`iqiyizy.source`、`ikunzy.source`、`lz.source`、`zy360.source` 与 `fhapi.source` 声明了 `meta.mature`。HGhub 0.0.7 起该偏好改名为「内容范围」（默认「标准」隐藏，选「完整」显示；沿用原来的成人内容开关，旧设置不会丢）。
+- `tangxin.vlog`、`av321.source`、`av591.source`、`cg91.source`、`hanime16.source`、`heiliao.source`、`hl365.source`、`lovebox.source`、`hlws.source`、`huangguo.source`、`chengguo.source`、`zy155.source`、`iqiyizy.source`、`ikunzy.source`、`lz.source`、`zy360.source`、`fhapi.source` 与 `zuida.source` 声明了 `meta.mature`。HGhub 0.0.7 起该偏好改名为「内容范围」（默认「标准」隐藏，选「完整」显示；沿用原来的成人内容开关，旧设置不会丢）。
 - 数据与播放地址来自上游采集接口，站点换域名或改接口会导致插件失效；换地址时改 `plugins/bfzy.source.js` 顶部的 `API` 常量。
 - 流地址有时效，播放中途失效时宿主会带 `reason: "refresh"` 重新调用插件解析。
