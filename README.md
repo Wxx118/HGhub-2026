@@ -43,10 +43,12 @@ HGhub 客户端下载：<https://github.com/Minireel/HGhub/releases>
 | `lz.source` 量子资源网 | 首页 / 分类 / 搜索 / 详情 / 播放 | 成人内容，「内容范围」选「完整」 |
 | `zy360.source` 360资源站 | 首页 / 分类 / 搜索 / 详情 / 播放 | 成人内容，「内容范围」选「完整」 |
 | `fhapi.source` 番号资源站 | 首页 / 分类 / 搜索 / 详情 / 播放 | 成人内容，「内容范围」选「完整」 |
+| `jszy.source` 极速资源 | 首页 / 分类 / 搜索 / 详情 / 播放 | |
 
 ```
 manifest/manifest.json      插件列表，订阅入口
 plugins/bfzy.source.js      单文件插件
+plugins/jszy.source.js      单文件插件
 plugins/fhapi.source.js     单文件插件
 plugins/tangxin.vlog.js     单文件插件
 plugins/av321.source.js     单文件插件
