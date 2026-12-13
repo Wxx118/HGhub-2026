@@ -1,11 +1,11 @@
 export const meta = {
   id: 'zuida.source',
   name: '最大资源',
-  version: '1.0.0',
+  version: '1.0.1',
   protocol: 1,
   kind: 'source',
   description:
-    '最大资源（zuida.xyz）：苹果CMS 采集接口直连 /api.php/provide/vod/，12.7 万条。接口的 class 数组是扁平的、不带父级字段，所以按站点自己的栏目结构分成电影/剧集/综艺/动漫/短剧等几个大栏，分类名仍然每次从接口现取，接口里新出现的分类会自动落进「其他」。列表、详情全走 JSON；搜索走站内 ajax/suggest 取 id 再用 ids 回填，避开会弹验证码的网页搜索。播放是 v*.zuidazym3u8.com 上的直连 HLS，清单 METHOD=NONE、明文 TS 落在 snv*.tscjzy.com，无需请求头。体育目录不提供。镜像 www.zuidazy.co 与主站同库同 id，可换线。注意：站点对同一 IP 的连续接口请求很敏感（实测几十发/十秒就会被 Cloudflare 520 整站拦住一段时间），分栏就是为了别让分类页一口气打五十多个预览。',
+    '最大资源（zuida.xyz）：苹果CMS 采集接口直连 /api.php/provide/vod/，12.7 万条。接口的 class 数组是扁平的、不带父级字段，所以按站点自己的栏目结构分成电影/剧集/综艺/动漫/短剧等几个大栏，分类名仍然每次从接口现取。列表、详情全走 JSON；搜索走站内 ajax/suggest 取 id 再用 ids 回填，避开会弹验证码的网页搜索。播放是 v*.zuidazym3u8.com 上的直连 HLS，清单 METHOD=NONE、明文 TS 落在 snv*.tscjzy.com，无需请求头。体育目录不提供。镜像 www.zuidazy.co 与主站同库同 id，可换线。注意：站点对同一 IP 的连续接口请求很敏感（实测几十发/十秒就会被 Cloudflare 520 整站拦住一段时间），分栏就是为了别让分类页一口气打五十多个预览。',
   mature: true,
   linkDomains: ['zuida.xyz', 'zuidazy.co'],
   defaultHeaders: {
@@ -26,7 +26,7 @@ const HIDDEN_IDS = new Set(['48', '49', '50', '52']);
 const HIDDEN_LABEL = /体育|篮球|足球|斯诺克/;
 
 // 站点栏目结构：接口只给 (type_id, type_name)，没有父级字段。这里写的是分组关系，
-// 名字全部从接口现取；接口新增的分类没人认领时落到 g9「其他」，不会丢。
+// 名字全部从接口现取；没被任何大栏认领的分类不展示。
 const GROUP_DEFS = [
   { id: 'g1', root: '1', fallback: '电影', kids: ['6', '7', '8', '9', '10', '11', '12', '20', '39', '62', '70', '71'] },
   { id: 'g2', root: '2', fallback: '剧集', kids: ['13', '14', '15', '16', '17', '18', '19', '23', '72'] },
@@ -35,8 +35,6 @@ const GROUP_DEFS = [
   { id: 'g5', root: '54', fallback: '短剧', walkRoot: true, kids: ['63', '64', '65', '66', '67', '68', '69', '73', '75'] },
   { id: 'g6', root: '55', fallback: '伦理', walkRoot: true, kids: ['56', '57', '58', '59', '60', '61'] },
 ];
-const OTHER_ID = 'g9';
-const OTHER_LABEL = '其他';
 const GROUP_ROOTS = new Set(GROUP_DEFS.map(def => def.root));
 
 // 首页分区优先挑这几个跨组的分类，顺序即展示顺序。
@@ -179,18 +177,6 @@ export default function (hg) {
       walks.set(def.id, seq);
     }
 
-    const rest = [];
-    for (const [id, label] of byId) {
-      if (claimed.has(id)) continue;
-      claimed.add(id);
-      rest.push({ id, label });
-    }
-    if (rest.length) {
-      const node = { id: OTHER_ID, label: OTHER_LABEL, children: rest };
-      tree.push(node);
-      index.set(OTHER_ID, node);
-      walks.set(OTHER_ID, rest.map(one => one.id));
-    }
     if (!tree.length) throw new hg.PluginError('UPSTREAM_CHANGED', '接口没有返回分类');
     return { tree, index, walks };
   }

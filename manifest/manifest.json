@@ -222,8 +222,8 @@
     {
       "id": "zuida.source",
       "name": "最大资源",
-      "version": "1.0.0",
-      "description": "最大资源（zuida.xyz）单文件数据源：苹果CMS 采集接口直连 /api.php/provide/vod/，12.7 万条；首页、大栏分类、搜索、详情全走 JSON，不解析页面。接口的分类表是扁平的、没有父级字段，所以按站点栏目结构分成电影/剧集/综艺/动漫/短剧/伦理/其他七个大栏，分类名仍每次从接口现取、接口新增的分类自动落进「其他」，大栏内按子栏目顺序接续翻页（分类页因此只拉 7 个预览而不是 51 个，站点对连续请求很敏感）；搜索走站内 ajax/suggest 取 id 再用 ids 回填，避开会弹验证码的网页搜索；播放是 v*.zuidazym3u8.com 上的直连 HLS、明文 TS 落在 snv*.tscjzy.com、无需请求头；不提供体育（48 及篮球足球斯诺克 49/50/52）；主站被 Cloudflare 限流时切同库镜像 www.zuidazy.co；含伦理栏目，故声明 mature",
+      "version": "1.0.1",
+      "description": "最大资源（zuida.xyz）单文件数据源：苹果CMS 采集接口直连 /api.php/provide/vod/，12.7 万条；首页、大栏分类、搜索、详情全走 JSON，不解析页面。接口的分类表是扁平的、没有父级字段，所以按站点栏目结构分成电影/剧集/综艺/动漫/短剧/伦理六个大栏，分类名仍每次从接口现取，大栏内按子栏目顺序接续翻页（分类页因此只拉 6 个预览而不是五十多个，站点对连续请求很敏感）；搜索走站内 ajax/suggest 取 id 再用 ids 回填，避开会弹验证码的网页搜索；播放是 v*.zuidazym3u8.com 上的直连 HLS、明文 TS 落在 snv*.tscjzy.com、无需请求头；不提供体育（48 及篮球足球斯诺克 49/50/52）；主站被 Cloudflare 限流时切同库镜像 www.zuidazy.co；含伦理栏目，故声明 mature",
       "url": "../plugins/zuida.source.js"
     }
   ]
