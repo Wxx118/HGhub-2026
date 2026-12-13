@@ -1,7 +1,7 @@
 export const meta = {
   id: 'jszy.source',
   name: '极速资源',
-  version: '1.0.0',
+  version: '1.0.1',
   protocol: 1,
   kind: 'source',
   description:
@@ -26,6 +26,15 @@ const UA =
 
 // 体育目录按既定口径不提供；按分类名在运行时判定，不写死编号。
 const HIDDEN_LABEL = /体育/;
+
+// 媒体域只认站点页面的来源；宿主取流时统一带上这套头。
+const STREAM_HEADERS = {
+  'User-Agent': UA,
+  Referer: 'https://jisuzy.com/',
+  Origin: 'https://jisuzy.com',
+  Accept: '*/*',
+  'Accept-Language': 'zh-CN,zh;q=0.9',
+};
 
 const DETAIL_RE = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:jisuzy|jszy)\d*\.(?:com|net|vip)\/(?:index\.php\/)?vod\/detail\/id\/(\d+)\.html/i;
 
@@ -393,6 +402,9 @@ export default function (hg) {
               kind: 'media',
               format: 'hls',
               label: clamp(episode.label, 40) || 'HLS',
+              // 媒体域挂了防盗链：浏览器是从播放页带 Referer 过去的，宿主默认不带，
+              // 不带就只剩 444/断连。取清单、密钥、分片都按站点页面的身份去要。
+              headers: STREAM_HEADERS,
             },
           ],
         };
