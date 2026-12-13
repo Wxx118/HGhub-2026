@@ -1,11 +1,11 @@
 export const meta = {
   id: 'fhapi.source',
   name: '番号资源站',
-  version: '1.0.0',
+  version: '1.1.0',
   protocol: 1,
   kind: 'source',
   description:
-    '番号资源站（fhapi9.com）：苹果CMS 采集接口直连 /api.php/provide/vod/，24 万条、32 个扁平分类。列表与详情都走 JSON 接口，不用解析页面；播放地址是 *.fhv2026.com 上的直连 HLS（清单 METHOD=NONE，明文 TS，无需请求头）。',
+    '番号资源站（fhapi9.com）：苹果CMS 采集接口直连 /api.php/provide/vod/，24 万条、32 个扁平分类。列表与详情都走 JSON 接口，不用解析页面；播放地址是 *.fhv2026.com 上的直连 HLS（清单 METHOD=NONE，明文 TS，无需请求头）。站里挂着的空目录按接口返回的条数自动剔除，不写死分类名。',
   mature: true,
   linkDomains: ['fhapi9.com'],
   defaultHeaders: {
@@ -113,12 +113,64 @@ export default function (hg) {
     return ids;
   }
 
+  // 站里挂了一批没有任何条目的空目录（图片/图文类），点进去必然是空列表。
+  // 空不空只能查一次条数才知道，所以探一次 total 写进 storage，12 小时内不再探。
+  const TOTALS_KEY = 'catTotals';
+  const TOTALS_TTL = 12 * 3600;
+  let totalsCache = null;
+  let cateLoaded = false;
+
+  async function readTotals() {
+    if (totalsCache) return totalsCache;
+    try {
+      const hit = await hg.storage.get(TOTALS_KEY);
+      if (hit && typeof hit === 'object') totalsCache = hit;
+    } catch {
+      /* 存储不可用就当没缓存 */
+    }
+    return totalsCache;
+  }
+
+  function rememberTotals(pairs) {
+    if (!pairs.length) return;
+    const map = { ...(totalsCache || {}) };
+    for (const [id, total] of pairs) if (Number.isFinite(total) && total >= 0) map[id] = total;
+    totalsCache = map;
+    try {
+      void hg.storage.set(TOTALS_KEY, map, { ttlSec: TOTALS_TTL }).catch(() => {});
+    } catch {
+      /* 存不下不影响本次结果 */
+    }
+  }
+
+  // 只探还没记录过的分类，结果按条数合并进缓存；探测失败的分类不下结论（留着）。
+  async function probeTotals(list, ctx) {
+    const totals = await Promise.all(
+      list.map(cat =>
+        api({ ac: 'list', t: cat.id, pg: '1' }, ctx, 0)
+          .then(data => Number(data.total) || 0)
+          .catch(() => -1)
+      )
+    );
+    rememberTotals(list.map((cat, i) => [cat.id, totals[i]]));
+    return list.map((cat, i) => [cat.id, totals[i]]);
+  }
+
   async function ensureCategories(ctx) {
-    if (cateCache && cateCache.length) return cateCache;
+    if (cateLoaded && cateCache && cateCache.length) return cateCache;
     const data = await api({ ac: 'list', pg: '1' }, ctx, 1800);
-    cateCache = categoriesOf(data);
-    if (!cateCache.length) throw new hg.PluginError('UPSTREAM_CHANGED', '接口没有返回分类');
-    return cateCache;
+    const all = categoriesOf(data);
+    if (!all.length) throw new hg.PluginError('UPSTREAM_CHANGED', '接口没有返回分类');
+    const known = (await readTotals()) || {};
+    const missing = all.filter(cat => !(cat.id in known));
+    if (missing.length) await probeTotals(missing, ctx);
+    const totals = (await readTotals()) || known;
+    let list = all.filter(cat => !(cat.id in totals) || Number(totals[cat.id]) > 0);
+    // 全空说明探测结果不可信，退回全量，别把源做空。
+    if (!list.length) list = all;
+    cateCache = list;
+    cateLoaded = true;
+    return list;
   }
 
   function itemOf(row) {
@@ -205,23 +257,31 @@ export default function (hg) {
         const base = await api({ ac: 'list', pg: '1' }, ctx, 600);
         const cats = categoriesOf(base);
         if (!cats.length) throw new hg.PluginError('UPSTREAM_CHANGED', '接口没有返回分类');
-        const picked = cats.slice(0, 8);
+        // 有缓存就按缓存跳过空目录；没有缓存就多取几个候选，用返回的 total 现场判空。
+        const totals = await readTotals();
+        const pool = totals ? cats.filter(cat => !(cat.id in totals) || Number(totals[cat.id]) > 0) : cats;
+        const picked = (pool.length >= 8 ? pool : cats).slice(0, 12);
         const got = await Promise.all(
           picked.map(cat =>
             api({ ac: 'list', t: cat.id, pg: '1' }, ctx, 300)
-              .then(data => ({ cat, data }))
+              .then(data => ({ cat, data, total: Number(data.total) || 0 }))
               .catch(() => null)
           )
         );
         const sections = [];
         const latest = pageOf(base, 1).items.slice(0, 24);
         if (latest.length) sections.push({ id: 'new', title: '最近更新', layout: 'grid', items: latest });
+        const learned = [];
         for (const one of got) {
           if (!one) continue;
+          learned.push([one.cat.id, one.total]);
+          if (one.total === 0) continue;
           const items = pageOf(one.data, 1).items.slice(0, 24);
           if (items.length < 3) continue;
           sections.push({ id: `c${one.cat.id}`, title: one.cat.label, layout: sections.length ? 'grid' : 'banner', items });
+          if (sections.length >= 9) break;
         }
+        rememberTotals(learned);
         if (!sections.length) throw new hg.PluginError('UPSTREAM_CHANGED', '首页没有可用分区');
         return { items: sections.slice(0, 9), next: null };
       },

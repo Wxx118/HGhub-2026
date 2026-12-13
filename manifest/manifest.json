@@ -215,8 +215,8 @@
     {
       "id": "fhapi.source",
       "name": "番号资源站",
-      "version": "1.0.0",
-      "description": "番号资源站（fhapi9.com）单文件数据源：苹果CMS 采集接口直连 /api.php/provide/vod/，24 万条、32 个扁平分类，首页/分类/搜索/详情全部走 JSON，不解析页面；播放地址为 *.fhv2026.com 上的直连 HLS，清单 METHOD=NONE、明文 TS，无需请求头",
+      "version": "1.1.0",
+      "description": "番号资源站（fhapi9.com）单文件数据源：苹果CMS 采集接口直连 /api.php/provide/vod/，24 万条、32 个分类，首页/分类/搜索/详情全部走 JSON，不解析页面；空目录按接口返回的条数自动剔除（不写死分类名），播放地址为 *.fhv2026.com 上的直连 HLS，清单 METHOD=NONE、明文 TS，无需请求头",
       "url": "../plugins/fhapi.source.js"
     }
   ]
