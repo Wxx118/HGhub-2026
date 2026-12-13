@@ -218,13 +218,6 @@
       "version": "1.1.0",
       "description": "番号资源站（fhapi9.com）单文件数据源：苹果CMS 采集接口直连 /api.php/provide/vod/，24 万条、32 个分类，首页/分类/搜索/详情全部走 JSON，不解析页面；空目录按接口返回的条数自动剔除（不写死分类名），播放地址为 *.fhv2026.com 上的直连 HLS，清单 METHOD=NONE、明文 TS，无需请求头",
       "url": "../plugins/fhapi.source.js"
-    },
-    {
-      "id": "jszy.source",
-      "name": "极速资源",
-      "version": "1.0.1",
-      "description": "极速资源（jisuzy.com）单文件数据源：苹果CMS 采集接口直连 /api.php/provide/vod/，11.9 万条、7 个主分类 36 个子分类（两级，体育赛事不提供）。列表走 ac=detail 才带封面；主分类 t= 返回 0 条，按子分类合并翻页。播放地址在 vv.jisuzyv.com 上，只保留带 .m3u8 的线路；媒体域有防盗链，取流统一带站点 Referer/Origin 与浏览器 UA。接口镜像 jszyapi/jisuzy/www 同库同 id",
-      "url": "../plugins/jszy.source.js"
     }
   ]
 }
